@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from ml.data import apply_label, process_data
 from ml.model import inference, load_model
 
+
 # DO NOT MODIFY
 class Data(BaseModel):
     age: int = Field(..., example=37)
@@ -26,24 +27,34 @@ class Data(BaseModel):
     hours_per_week: int = Field(..., example=40, alias="hours-per-week")
     native_country: str = Field(..., example="United-States", alias="native-country")
 
-path = None # TODO: enter the path for the saved encoder 
-encoder = load_model(path)
 
-path = None # TODO: enter the path for the saved model 
-model = load_model(path)
+# Determine the project and model directories
+project_path = os.path.dirname(os.path.abspath(__file__))
+model_dir = os.path.join(project_path, "model")
 
-# TODO: create a RESTful API using FastAPI
-app = None # your code here
+# Load the fitted categorical encoder
+encoder_path = os.path.join(model_dir, "encoder.pkl")
+encoder = load_model(encoder_path)
 
-# TODO: create a GET on the root giving a welcome message
+# Load the trained Random Forest Classifier
+model_path = os.path.join(model_dir, "model.pkl")
+model = load_model(model_path)
+
+
+# Initialize the FastAPI application
+app = FastAPI(
+    title="Census Income Prediction API",
+    description="Predict annual income classifications using a trained Random Forest Classifier.",
+    version="1.0.0"
+)
+
+
 @app.get("/")
 async def get_root():
-    """ Say hello!"""
-    # your code here
-    pass
+    """Return a welcome message."""
+    return {"message": "Welcome to the Census Income Prediction API!"}
 
 
-# TODO: create a POST on a different path that does model inference
 @app.post("/data/")
 async def post_inference(data: Data):
     # DO NOT MODIFY: turn the Pydantic model into a dict.
@@ -64,11 +75,16 @@ async def post_inference(data: Data):
         "sex",
         "native-country",
     ]
+    # Preprocess incoming data using the fitted encoder
     data_processed, _, _, _ = process_data(
-        # your code here
-        # use data as data input
-        # use training = False
-        # do not need to pass lb as input
+        data,
+        categorical_features=cat_features,
+        training=False,
+        encoder=encoder
     )
-    _inference = None # your code here to predict the result using data_processed
+
+    # Generate a salary classification
+    _inference = inference(model, data_processed)
+
+    # Return a human-readable prediction
     return {"result": apply_label(_inference)}

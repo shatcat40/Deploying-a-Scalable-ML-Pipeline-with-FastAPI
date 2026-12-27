@@ -1,17 +1,18 @@
-import json
-
 import requests
 
-# TODO: send a GET using the URL http://127.0.0.1:8000
-r = None # Your code here
 
-# TODO: print the status code
-# print()
-# TODO: print the welcome message
-# print()
+# Define the local API URL
+BASE_URL = "http://127.0.0.1:8000"
 
+# Send a GET request to the root endpoint
+response = requests.get(f"{BASE_URL}/", timeout=10)
 
+print("GET Request")
+print(f"Status Code: {response.status_code}")
+response.raise_for_status()
+print(f"Result: {response.json()['message']}")
 
+# Define sample Census data
 data = {
     "age": 37,
     "workclass": "Private",
@@ -29,10 +30,14 @@ data = {
     "native-country": "United-States",
 }
 
-# TODO: send a POST using the data above
-r = None # Your code here
+# Send a POST request to generate a prediction
+response = requests.post(
+    f"{BASE_URL}/data/",
+    json=data,
+    timeout=10
+)
 
-# TODO: print the status code
-# print()
-# TODO: print the result
-# print()
+print("\nPOST Request")
+print(f"Status Code: {response.status_code}")
+response.raise_for_status()
+print(f"Result: {response.json()['result']}")
